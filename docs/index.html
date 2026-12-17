@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XYZ-simulator – kør dit PLC-program uden maskinen</title>
+<meta name="description" content="En 3D-simulator af skolens XYZ-maskine. Dit eget TIA-program kører i PLCSIM Advanced, og simulatoren viser, hvad maskinen tegner.">
+<meta property="og:title" content="XYZ-simulator">
+<meta property="og:description" content="Kør dit PLC-program på en 3D-model af XYZ-maskinen, uden maskinen.">
+<meta property="og:image" content="img/hero.jpg">
+<style>
+  :root {
+    --bg: #0f1216; --bg2: #151a20; --card: #1b2129; --line: #2a323c;
+    --text: #e8edf2; --muted: #95a0ac; --acc: #ffb020; --acc2: #ffd27a; --green: #3ddc84; --red: #e2463c;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  a { color: var(--acc2); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  nav { position: sticky; top: 0; z-index: 10; background: rgba(15,18,22,0.82); backdrop-filter: blur(10px); border-bottom: 1px solid #1f262e; }
+  nav .wrap { display: flex; align-items: center; height: 60px; gap: 26px; }
+  .logo { font-weight: 800; letter-spacing: 3px; font-size: 17px; text-decoration: none; color: var(--text); }
+  .logo b { color: var(--acc); }
+  nav .links { margin-left: auto; display: flex; gap: 22px; }
+  nav .links a { color: var(--muted); text-decoration: none; font-size: 14.5px; }
+  nav .links a:hover { color: var(--text); }
+
+  .hero { position: relative; padding: 84px 0 40px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -40% -10% auto; height: 700px;
+    background: radial-gradient(closest-side, rgba(255,176,32,0.16), transparent 70%); pointer-events: none; }
+  .hero h1 { font-size: clamp(36px, 5.4vw, 62px); line-height: 1.05; margin: 0 0 18px; letter-spacing: -1px; }
+  .hero h1 span { color: var(--acc); }
+  .hero p.lead { font-size: 19px; color: #c2cad3; max-width: 640px; margin: 0 0 30px; }
+  .tag { display: inline-block; font: 700 12px "Segoe UI"; letter-spacing: 2px; text-transform: uppercase; color: var(--acc);
+    border: 1px solid #5a4614; background: #241c0b; padding: 5px 12px; border-radius: 20px; margin-bottom: 22px; }
+  .cta { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .btn.main { background: var(--acc); color: #1a1406; box-shadow: 0 8px 30px rgba(255,176,32,0.28); }
+  .btn.main:hover { background: #ffc04a; }
+  .btn.ghost { color: var(--text); border: 1px solid #3a434e; }
+  .btn.ghost:hover { border-color: #5b6673; }
+  .small { color: var(--muted); font-size: 13.5px; }
+  .shot { margin-top: 54px; border-radius: 16px; border: 1px solid #2c343e; overflow: hidden;
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.02); }
+
+  section { padding: 80px 0; }
+  section.alt { background: var(--bg2); border-top: 1px solid #1c232b; border-bottom: 1px solid #1c232b; }
+  h2 { font-size: clamp(28px, 3.4vw, 38px); margin: 0 0 10px; letter-spacing: -0.5px; }
+  .sub { color: var(--muted); margin: 0 0 40px; font-size: 17px; max-width: 700px; }
+
+  .feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+  .card .ic { width: 44px; height: 44px; border-radius: 11px; display: grid; place-items: center; background: #2a2210; color: var(--acc); font-size: 22px; margin-bottom: 14px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: #b4bdc7; font-size: 15px; }
+
+  .dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: dl; }
+  .dl .card { position: relative; padding-top: 52px; }
+  .dl .card::before { counter-increment: dl; content: counter(dl); position: absolute; top: 18px; left: 24px; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--acc); color: #1a1406; font-weight: 800; display: grid; place-items: center; font-size: 14px; }
+  code { background: #0b0e11; border: 1px solid #262e37; padding: 1px 6px; border-radius: 5px; font-size: 13.5px; color: var(--acc2); }
+  .note { margin-top: 22px; padding: 14px 18px; border-radius: 10px; background: #1d1a10; border: 1px solid #4a3c14; color: #e9d7a8; font-size: 15px; }
+
+  .steps { display: flex; flex-direction: column; gap: 64px; counter-reset: st; }
+  .step { display: grid; grid-template-columns: 1fr 1.25fr; gap: 44px; align-items: center; }
+  .step:nth-child(even) .txt { order: 2; }
+  .step .num { counter-increment: st; font: 800 13px "Segoe UI"; letter-spacing: 2px; color: var(--acc); text-transform: uppercase; }
+  .step .num::after { content: " " counter(st) " af 8"; }
+  .step h3 { font-size: 26px; margin: 6px 0 12px; letter-spacing: -0.3px; }
+  .step p, .step li { color: #c0c8d1; }
+  .step ol { padding-left: 20px; margin: 0; }
+  .step li { margin: 4px 0; }
+  .step .img { border-radius: 12px; overflow: hidden; border: 1px solid #2a323c; box-shadow: 0 24px 60px rgba(0,0,0,0.45); background: #11151a; }
+  .step .img.pad { padding: 18px; display: grid; place-items: center; }
+  .auto { display: inline-block; margin-top: 12px; font-size: 13px; color: var(--green); background: #12301e; border: 1px solid #23573a; padding: 4px 10px; border-radius: 6px; }
+
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .faq .card h3 { font-size: 16.5px; }
+
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid #1c232b; }
+  footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
+
+  @media (max-width: 900px) {
+    .feat, .dl, .faq { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 1fr; gap: 20px; }
+    .step:nth-child(even) .txt { order: 0; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><b>XYZ</b>-SIMULATOR</a>
+    <div class="links">
+      <a href="#hent">Hent</a>
+      <a href="#guide">Kom i gang</a>
+      <a href="#problemer">Problemer</a>
+      <a href="https://github.com/folmannsolutions/xyz-simulator">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag">Til skolens XYZ-maskine</div>
+    <h1>Kør dit PLC-program.<br><span>Uden maskinen.</span></h1>
+    <p class="lead">En 3D-model af XYZ-maskinen. Dit eget TIA-program kører i PLCSIM Advanced, og simulatoren viser, hvad maskinen gør, og tegner det på pladen.</p>
+    <div class="cta">
+      <a class="btn main" href="https://github.com/folmannsolutions/xyz-simulator/archive/refs/heads/main.zip">⬇&nbsp; Hent simulatoren (ZIP)</a>
+      <a class="btn ghost" href="#guide">Se guiden</a>
+    </div>
+    <p class="small" style="margin-top:14px">Windows 10/11 · Gratis · Intet at installere ud over PLCSIM Advanced</p>
+    <div class="shot"><img src="img/hero.jpg" alt="Simulatoren: 3D-model af maskinen og pladen med 42 tegnede juletræer" width="1600" height="900"></div>
+  </div>
+</header>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Hvad kan den?</h2>
+    <p class="sub">Den virker med alle programmer, der er bygget på grundprogrammet. Du skal ikke rette noget i din kode.</p>
+    <div class="feat">
+      <div class="card"><div class="ic">◎</div><h3>Dit eget program</h3><p>Programmet kører uændret i PLCSIM Advanced. Simulatoren læser kun grundprogrammets bevægelsesblokke, så det er ligegyldigt, hvad du har kaldt dine variabler.</p></div>
+      <div class="card"><div class="ic">✎</div><h3>Ser hvad den tegner</h3><p>3D-maskine og plade side om side. Pennen tegner med rødt, når den er nede, præcis som på den rigtige plade.</p></div>
+      <div class="card"><div class="ic">✓</div><h3>Fortæller hvad der er galt</h3><p>Feltet "Tjek" viser fx, at CPU'en står i STOP, at en akse er i fejl, eller at "Activate simulation" mangler. Og hvad du skal gøre.</p></div>
+      <div class="card"><div class="ic">⌘</div><h3>Dine egne knapper</h3><p>Under "Mit program" vælger du selv dine knapper, skydere og visninger fra en liste over alle variabler i dit program.</p></div>
+      <div class="card"><div class="ic">▶</div><h3>Demo uden PLC</h3><p>Vil du bare se maskinen køre? Demo-tilstanden tegner juletræer uden PLC og uden TIA.</p></div>
+      <div class="card"><div class="ic">↻</div><h3>Guide indbygget</h3><p>"Kom i gang" går trin for trin, og hvert trin bliver selv grønt, når simulatoren kan se, at det er klaret.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="hent">
+  <div class="wrap">
+    <h2>Hent simulatoren</h2>
+    <p class="sub">Tager to minutter. Du skal ikke installere noget for at hente den.</p>
+    <div class="dl">
+      <div class="card"><h3>Hent ZIP-filen</h3><p><a href="https://github.com/folmannsolutions/xyz-simulator/archive/refs/heads/main.zip">Klik her</a>, eller tryk den grønne knap <b>Code → Download ZIP</b> på GitHub.</p></div>
+      <div class="card"><h3>Pak den ud</h3><p>Højreklik på ZIP-filen i Overførsler → <b>Udpak alle…</b> → <b>Udpak</b>. Start den ikke inde fra ZIP-filen.</p></div>
+      <div class="card"><h3>Start den</h3><p>Åbn mappen <code>xyz-simulator-main</code>, og dobbeltklik på <b>start.bat</b>. Lad det sorte vindue være åbent.</p></div>
+      <div class="card"><h3>Følg guiden</h3><p>Browseren åbner selv. Guiden <b>Kom i gang</b> starter af sig selv første gang.</p></div>
+    </div>
+    <div class="note"><b>"Windows beskyttede din pc"?</b> Det kommer, fordi filen er hentet fra nettet. Tryk <b>Flere oplysninger</b> → <b>Kør alligevel</b>. Simulatoren bygges på din egen PC ud fra kildekoden i mappen <code>bro</code>, så du kan selv se, hvad den gør.</div>
+  </div>
+</section>
+
+<section id="guide" class="alt">
+  <div class="wrap">
+    <h2>Kom i gang</h2>
+    <p class="sub">Den samme guide ligger inde i simulatoren (knappen <b>Kom i gang</b> øverst til højre). Der bliver trinene selv grønne.</p>
+    <div class="steps">
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Installér PLCSIM Advanced</h3>
+          <p>Simulatoren taler med <b>S7-PLCSIM Advanced V8</b>. Den almindelige PLCSIM inde i TIA virker ikke.</p>
+          <ol>
+            <li>Find installationsfilen på klassens <b>Teams</b>, og pak den ud.</li>
+            <li>Kør <b>setup.exe</b> med standardvalgene.</li>
+            <li>Genstart, hvis den beder om det. Kør setup igen bagefter, hvis den ikke blev færdig.</li>
+            <li>Start <b>start.bat</b> igen. Først da finder simulatoren PLCSIM Advanced.</li>
+          </ol>
+          <span class="auto">✓ Tjekkes automatisk</span>
+        </div>
+        <div class="img"><img src="img/trin1.svg" alt="Installér PLCSIM Advanced i fire trin" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Lav en kopi af dit projekt</h3>
+          <p>Du skal ændre en lille ting i TIA-projektet. Gør det i en <b>kopi</b>, så dit rigtige projekt og din aflevering aldrig bliver ændret.</p>
+          <ol>
+            <li>Luk TIA Portal.</li>
+            <li>Kopiér projektmappen, og kald kopien fx <code>MitProjekt_SIM</code>.</li>
+            <li>Åbn kopien i TIA.</li>
+          </ol>
+        </div>
+        <div class="img"><img src="img/trin2.svg" alt="Kopiér projektmappen i Stifinder" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Slå simulering til på akserne</h3>
+          <p>Ellers leder PLC'en efter de rigtige servodrev, og akserne vil ikke tænde. Gør det for <b>PositioningAxis_X</b>, <b>_Y</b> og <b>_Z</b>:</p>
+          <ol>
+            <li><b>Technology objects</b> → aksen → <b>Configuration</b>.</li>
+            <li>Fanen <b>Parameter view</b> → <b>Basic parameters</b>.</li>
+            <li><b>Activate simulation</b> = <b>TRUE</b>. Rør ikke "Virtual axis".</li>
+          </ol>
+          <span class="auto">✓ Tjekkes, når akserne tænder</span>
+        </div>
+        <div class="img"><img src="img/trin3.svg" alt="Activate simulation i TIA's Parameter view" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Start PLCSIM Advanced</h3>
+          <ol>
+            <li>Start <b>S7-PLCSIM Advanced V8</b> fra Start-menuen.</li>
+            <li><b>Online Access</b> = <b>PLCSIM</b>.</li>
+            <li>Skriv <b>XYZ</b> i <b>Instance name</b>, og tryk <b>Start</b>.</li>
+          </ol>
+          <span class="auto">✓ Tjekkes automatisk</span>
+        </div>
+        <div class="img"><img src="img/trin4.svg" alt="PLCSIM Advanced-panelet med instansen XYZ" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Download programmet</h3>
+          <ol>
+            <li>Højreklik <b>PLC_1</b> → <b>Download to device</b> → <b>Hardware and software (only changes)</b>.</li>
+            <li><b>PN/IE</b> og interface <b>PLCSIM</b>. Tryk <b>Start search</b>, vælg CPU'en, og tryk <b>Load</b>.</li>
+            <li><b>Start all</b> → <b>Finish</b>. Lampen i PLCSIM bliver grøn.</li>
+          </ol>
+          <span class="auto">✓ Tjekkes automatisk</span>
+        </div>
+        <div class="img"><img src="img/trin5.svg" alt="Download to device med interface PLCSIM" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Tænd akserne</h3>
+          <p>Tryk <b>Enable alle</b> under <b>Grundprogram</b>. Lamperne ved X, Y og Z bliver grønne.</p>
+          <p>Bliver de ikke grønne, mangler <b>Activate simulation</b> nok (trin 3). Simulatoren siger det selv i feltet <b>Tjek</b>.</p>
+          <span class="auto">✓ Tjekkes automatisk</span>
+        </div>
+        <div class="img pad"><img src="img/trin6.png" alt="Grundprogram-feltet med Enable alle og Reset fejl" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Vælg dine egne knapper</h3>
+          <p>Alle har kaldt deres variabler noget forskelligt. Derfor vælger du selv:</p>
+          <ol>
+            <li>Tryk <b>+ Tilføj</b> under <b>Mit program</b>.</li>
+            <li>Søg fx <code>start</code>, og klik på din variabel.</li>
+            <li>Vælg <b>Trykknap</b>, <b>Tænd/sluk</b>, <b>Tal</b> eller <b>Kun visning</b>.</li>
+          </ol>
+          <p>Simulatoren husker dine valg til næste gang.</p>
+          <span class="auto">✓ Tjekkes automatisk</span>
+        </div>
+        <div class="img pad"><img src="img/trin7.png" alt="Vinduet Tilføj fra dit program med søgning efter start" loading="lazy"></div>
+      </div>
+
+      <div class="step">
+        <div class="txt">
+          <div class="num">Trin</div>
+          <h3>Kør!</h3>
+          <p>Tryk på din startknap. Pennen bevæger sig nu ligesom på den rigtige maskine, og stregerne bliver tegnet på pladen.</p>
+          <p>Går noget galt, så kig i feltet <b>Tjek</b>.</p>
+          <div style="margin-top:14px;max-width:420px" class="img"><img src="img/tjek.png" alt="Tjek-feltet: Forbundet, akserne er tændt" loading="lazy"></div>
+        </div>
+        <div class="img"><img src="img/trin8.png" alt="3D-maskinen tegner juletræer" loading="lazy"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="problemer">
+  <div class="wrap">
+    <h2>Hvis noget går galt</h2>
+    <p class="sub">Kig først i feltet <b>Tjek</b> i simulatoren. Her er de almindeligste problemer.</p>
+    <div class="faq">
+      <div class="card"><h3>"X-aksen vil ikke tænde"</h3><p>"Activate simulation" er ikke sat på den akse (trin 3). Ret det i kopien, og download igen.</p></div>
+      <div class="card"><h3>Akserne lyser rødt</h3><p>Tryk <b>Reset fejl</b>. Skete det ude ved kanten, har pennen nok ramt aksens software-endestop. Prøv en lidt mindre skala.</p></div>
+      <div class="card"><h3>"PLCSIM Advanced kører ikke"</h3><p>Start S7-PLCSIM Advanced og instansen <code>XYZ</code> (trin 4).</p></div>
+      <div class="card"><h3>"Fandt ikke instansen"</h3><p>Instansen hedder noget andet end <code>XYZ</code>. Omdøb den, eller ret <code>plcsimInstans</code> i <code>settings.json</code>.</p></div>
+      <div class="card"><h3>"Kunne ikke starte på port 8765"</h3><p>Simulatoren kører allerede. Luk det andet sorte vindue.</p></div>
+      <div class="card"><h3>Siden er tom eller grå</h3><p>Tryk F5. Hjælper det ikke, så luk det sorte vindue, og start <b>start.bat</b> igen.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>XYZ-simulator · lavet til automationsteknolog-holdet</span>
+    <span><a href="https://github.com/folmannsolutions/xyz-simulator">Kildekode på GitHub</a> · 3D med <a href="https://threejs.org">three.js</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

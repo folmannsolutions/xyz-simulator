@@ -1,0 +1,78 @@
+{
+  "_om": "Indstillinger for XYZ-simulatoren. Gem filen og tryk F5 i browseren. Felter der starter med _ er kun forklaringer.",
+
+  "server": {
+    "port": 8765,
+    "aabnBrowser": true
+  },
+
+  "maskine": {
+    "_felt": "Arbejdsfelt i mm (samme som MaxX/MaxY i programmet).",
+    "maxX": 360,
+    "maxY": 380,
+
+    "_offset": "Hvor pladens hjoerne ligger i maskinens koordinater (mm). -10/-10 betyder, at maskinens 0,0 ligger 10 mm inde fra pladens forreste venstre hjoerne (maalt paa maskinen).",
+    "offsetX": -10,
+    "offsetY": -10,
+    "pladeBredde": 380,
+    "pladeDybde": 400,
+
+    "_z": "Z taeller nedad. Ved penNedeZ roerer tuschen pladen. Der tegnes, naar Z >= tegnFraZ.",
+    "penOppeZ": 50,
+    "penNedeZ": 60,
+    "tegnFraZ": 59.5,
+
+    "stregBredde": 2,
+    "stregFarve": "#d42030"
+  },
+
+  "demo": {
+    "_om": "Demo-tilstand uden PLC. Hastighed i mm/s, acceleration i mm/s2.",
+    "hastighed": 100,
+    "acceleration": 1000,
+    "simHastighed": 1,
+    "cyklustidMs": 10,
+
+    "vinkel": 0,
+    "skala": 100,
+    "afstand": 10,
+
+    "_figur": "Juletraeets punkter [X, Y, Z] i mm, i den raekkefoelge de tegnes. Erstat med jeres #Punkt-vaerdier fra FB1, hvis figuren skal vaere helt ens.",
+    "figur": [
+      [16, 0, 60], [24, 0, 60], [24, 6, 60],
+      [40, 6, 60], [30, 16, 60], [36, 16, 60], [28, 26, 60], [33, 26, 60], [25, 36, 60], [29, 36, 60],
+      [20, 50, 60],
+      [11, 36, 60], [15, 36, 60], [7, 26, 60], [12, 26, 60], [4, 16, 60], [10, 16, 60], [0, 6, 60],
+      [16, 6, 60], [16, 0, 60]
+    ]
+  },
+
+  "forbindelse": {
+    "_type": "Hvilken tilstand simulatoren starter i: plcsim (PLCSIM Advanced) eller demo (uden PLC). Kan ogsaa skiftes i vinduet.",
+    "type": "plcsim",
+    "plcsimInstans": "XYZ",
+    "opdateringMs": 10,
+
+    "_startPosition": "Hvor simulatoren tror pennen staar, naar den forbinder (mm). Rettes af sig selv ved homing og efter hver bevaegelse.",
+    "startPosition": [0, 0, 0],
+
+    "_tags": "Grundprogrammets variabler. De er ens for alle, der har bygget paa grundprogrammet, saa de skal normalt ikke rettes. Findes bevaegelsesblokken ikke under navnet, finder simulatoren den selv. Jeres egne knapper vaelger I i vinduet under \"Mit program\" (gemmes i mitprogram.json).",
+    "tags": {
+      "bevaegelse": "MC_MOVELINEARABSOLUTE_DB",
+      "jog": ["MC_MOVEJOG_DB", "MC_MOVEJOG_DB_1", "MC_MOVEJOG_DB_2"],
+      "home": ["MC_HOME_DB", "MC_HOME_DB_1", "MC_HOME_DB_2"],
+      "power": ["MC_POWER_DB", "MC_POWER_DB_1", "MC_POWER_DB_2"],
+      "akseStatus": ["HMI_Servo_Data.StatusWord_1_Bits_X", "HMI_Servo_Data.StatusWord_1_Bits_Y", "HMI_Servo_Data.StatusWord_1_Bits_Z"],
+      "maalXYZ": "HMI_Servo_Data.XYZPOS",
+      "go": "HMI_Servo_Data.Go",
+      "onPos": "HMI_Servo_Data.StatusWord_1_Bits_XYZ[6]",
+      "kinematikFejl": "HMI_Servo_Data.StatusWord_1_Bits_XYZ[1]"
+    },
+
+    "_knapper": "Grundprogrammets knapper i PLC-panelet. type: puls (trykknap), vippe (taend/sluk) eller tal (skyder). tag kan vaere en liste.",
+    "knapper": [
+      { "tekst": "Enable alle", "tag": ["HMI_Servo_Data.Enable_X", "HMI_Servo_Data.Enable_Y", "HMI_Servo_Data.Enable_Z"], "type": "vippe" },
+      { "tekst": "Reset fejl", "tag": ["HMI_Servo_Data.Reset_X", "HMI_Servo_Data.Reset_Y", "HMI_Servo_Data.Reset_Z", "HMI_Servo_Data.Reset_Kenimatic"], "type": "puls" }
+    ]
+  }
+}

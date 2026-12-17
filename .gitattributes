@@ -1,0 +1,3 @@
+* text=auto
+# start.bat skal beholde Windows-linjeskift
+*.bat -text

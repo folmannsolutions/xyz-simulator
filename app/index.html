@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <title>XYZ-simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">XYZ<span>-SIMULATOR</span></div>
+    <div class="mode" id="modeBadge">PLCSIM</div>
+    <div class="hint" id="hint">Venstre mus: drej · Højre mus: flyt · Hjul: zoom</div>
+    <div class="spacer"></div>
+    <button class="guideBtn" id="guideOpen">Kom i gang</button>
+    <div class="warn" id="warn" hidden></div>
+  </header>
+
+  <main>
+    <section class="viewArea">
+      <div class="toolbar">
+        <div class="seg" id="source" title="Hvor bevægelserne kommer fra">
+          <button data-src="plcsim">PLCSIM</button>
+          <button data-src="demo">Demo</button>
+        </div>
+        <div class="seg" id="tabs">
+          <button data-tab="3d" class="on">3D</button>
+          <button data-tab="plade">Plade</button>
+          <button data-tab="begge">Begge</button>
+        </div>
+        <div class="seg" id="views">
+          <button data-view="forfra">Forfra</button>
+          <button data-view="ovenfra">Ovenfra</button>
+          <button data-view="iso">Iso</button>
+          <button data-view="siden">Siden</button>
+        </div>
+        <label class="check"><input type="checkbox" id="showField" checked> Vis arbejdsfelt</label>
+      </div>
+      <div id="viewport" class="mode-3d">
+        <div id="view3d"></div>
+        <div id="view2d">
+          <canvas id="plate2d"></canvas>
+          <div id="coord" class="coord"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="card dro">
+        <div class="cardTitle">Position <span class="unit">mm</span></div>
+        <div class="droHead"><span></span><span>Aktuel</span><span>Mål</span></div>
+        <div class="droRow"><span class="ax">X</span><span class="val" id="droX">0.00</span><span class="tgt" id="tgtX">0.00</span></div>
+        <div class="droRow"><span class="ax">Y</span><span class="val" id="droY">0.00</span><span class="tgt" id="tgtY">0.00</span></div>
+        <div class="droRow"><span class="ax">Z</span><span class="val" id="droZ">0.00</span><span class="tgt" id="tgtZ">0.00</span></div>
+        <div class="droFoot"><span>Hastighed</span><span id="droV">0 mm/s</span></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">Status</div>
+        <div class="leds">
+          <div class="led" id="ledConn"><i></i>Forbindelse <b id="connText">DEMO</b></div>
+          <div class="led" id="ledGo"><i></i>Go</div>
+          <div class="led" id="ledOnPos"><i></i>On_Pos</div>
+          <div class="led" id="ledPen"><i></i>Pen nede</div>
+          <div class="led" id="ledFejl"><i></i>Fejl</div>
+        </div>
+      </div>
+
+      <div class="card" id="tjekCard" hidden>
+        <div class="cardTitle">Tjek <span class="unit" id="tjekSum"></span></div>
+        <div id="tjekList"></div>
+      </div>
+
+      <div class="card" id="sekvensCard">
+        <div class="cardTitle">Sekvens <span class="unit">demo-programmet</span></div>
+        <div class="kv"><span>#Trin</span><b id="trin">10</b><em id="trinNavn">Klar</em></div>
+        <div class="kv"><span>#PktCounter</span><b id="pkt">1</b><em id="kolRk"></em></div>
+      </div>
+
+      <div class="card" id="plcCard" hidden>
+        <div class="cardTitle">Grundprogram <span class="unit" id="plcInst">PLCSIM Advanced</span></div>
+        <div class="plcText" id="plcText">Forbinder ...</div>
+        <div class="axes" id="plcAxes">
+          <div class="axis" data-a="0"><i></i>X<em>H</em></div>
+          <div class="axis" data-a="1"><i></i>Y<em>H</em></div>
+          <div class="axis" data-a="2"><i></i>Z<em>H</em></div>
+          <span class="cpu" id="plcCpu"></span>
+        </div>
+        <div class="sep"></div>
+        <div class="btnGrid" id="plcButtons"></div>
+        <div id="plcSliders"></div>
+        <div class="missing" id="plcMissing" hidden></div>
+      </div>
+
+      <div class="card" id="mitCard" hidden>
+        <div class="cardTitle">Mit program
+          <span class="unit"><a href="#" id="mitNavn" title="Klik for at give programmet et navn"></a></span>
+        </div>
+        <div id="mitFelter"></div>
+        <div class="btnPair">
+          <button class="btn" id="mitAdd">+ Tilføj</button>
+          <button class="btn" id="mitEdit" hidden>Rediger</button>
+        </div>
+      </div>
+
+      <div class="card" id="demoCard">
+        <div class="cardTitle">Demo-styring <span class="unit">uden PLC</span></div>
+        <div class="btnRow">
+          <button class="btn go" id="bStart">Start</button>
+          <button class="btn" id="bPause">Pause</button>
+          <button class="btn stop" id="bStop">Stop</button>
+          <button class="btn" id="bReset">Reset</button>
+        </div>
+        <div class="slider"><label>Vinkel</label><input type="range" id="sVinkel" min="0" max="360" step="1"><output id="oVinkel"></output></div>
+        <div class="slider"><label>Skala</label><input type="range" id="sSkala" min="100" max="200" step="1"><output id="oSkala"></output></div>
+        <div class="sep"></div>
+        <div class="slider"><label>Hastighed</label><input type="range" id="sSpeed" min="10" max="500" step="5"><output id="oSpeed"></output></div>
+        <div class="slider"><label>Accel.</label><input type="range" id="sAccel" min="100" max="5000" step="50"><output id="oAccel"></output></div>
+        <div class="slider"><label>Sim-tid</label><input type="range" id="sSim" min="1" max="20" step="1"><output id="oSim"></output></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">Tegning</div>
+        <div class="kv"><span>Streg tegnet</span><b id="inkLen">0 mm</b></div>
+        <button class="btn wide" id="bClear">Visk ud</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="addDlg">
+    <div class="dlgTitle">Tilføj fra dit program</div>
+    <input type="search" id="addSearch" placeholder="Søg, fx start, skala, trin ..." autocomplete="off">
+    <div id="addList" class="tagList"></div>
+    <div class="dlgForm">
+      <div class="chosen" id="addChosen">Vælg en variabel i listen</div>
+      <label>Tekst <input type="text" id="addText" maxlength="24"></label>
+      <label>Type
+        <select id="addType">
+          <option value="knap">Trykknap (kort puls)</option>
+          <option value="vippe">Tænd/sluk-knap</option>
+          <option value="tal">Tal (skyder)</option>
+          <option value="visning">Kun visning</option>
+        </select>
+      </label>
+      <div id="addRange" class="row3">
+        <label>Min <input type="number" id="addMin" value="0"></label>
+        <label>Max <input type="number" id="addMax" value="100"></label>
+        <label>Enhed <input type="text" id="addUnit" maxlength="6" placeholder="%, °, mm"></label>
+      </div>
+    </div>
+    <div class="dlgButtons">
+      <button class="btn" id="addCancel">Annuller</button>
+      <button class="btn go" id="addOk" disabled>Tilføj</button>
+    </div>
+  </dialog>
+
+  <dialog id="guideDlg" class="guide">
+    <div class="gHead">
+      <span class="gStep" id="guideStep"></span>
+      <button class="gX" id="guideClose" title="Luk">✕</button>
+    </div>
+    <div class="gBody">
+      <ol class="gList" id="guideList"></ol>
+      <div class="gMain">
+        <h2 id="guideTitle"></h2>
+        <img id="guideImg" alt="" hidden>
+        <div class="gText" id="guideText"></div>
+        <label class="gManuel" id="guideManuelRow"><input type="checkbox" id="guideManuel"> <span id="guideManuelText"></span></label>
+        <div class="gState" id="guideState"></div>
+      </div>
+    </div>
+    <div class="gFoot">
+      <button class="btn" id="guidePrev">← Forrige</button>
+      <button class="btn" id="guideAction" hidden></button>
+      <span class="spacer"></span>
+      <button class="btn go" id="guideNext">Næste →</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

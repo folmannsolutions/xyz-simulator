@@ -1,0 +1,10 @@
+# Bygges af start.bat
+bin/
+
+# Dine egne knapper (laves af simulatoren, forskellig for hver elev)
+mitprogram.json
+
+# Kun til udviklingen (PLC-kode, video, noter)
+reference/
+BRIEF.md
+CLAUDE.md
