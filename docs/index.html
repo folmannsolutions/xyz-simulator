@@ -80,6 +80,10 @@
 
   .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .faq .card h3 { font-size: 16.5px; }
+  .faq .card.wide { grid-column: 1 / -1; border-color: #4a3c14; }
+  .faq .card ol { margin: 8px 0 0; padding-left: 20px; color: #b4bdc7; font-size: 15px; }
+  .faq .card li { margin: 4px 0; }
+  .faq code { word-break: break-all; }
 
   footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid #1c232b; }
   footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; justify-content: space-between; }
@@ -166,6 +170,7 @@
             <li>Genstart, hvis den beder om det. Kør setup igen bagefter, hvis den ikke blev færdig.</li>
             <li>Start <b>start.bat</b> igen. Først da finder simulatoren PLCSIM Advanced.</li>
           </ol>
+          <p class="small">Bliver setup ved med at sige, at du skal genstarte? <a href="#genstart">Se løsningen</a>.</p>
           <span class="auto">✓ Tjekkes automatisk</span>
         </div>
         <div class="img"><img src="img/trin1.svg" alt="Installér PLCSIM Advanced i fire trin" loading="lazy"></div>
@@ -275,6 +280,15 @@
     <h2>Hvis noget går galt</h2>
     <p class="sub">Kig først i feltet <b>Tjek</b> i simulatoren. Her er de almindeligste problemer.</p>
     <div class="faq">
+      <div class="card wide" id="genstart"><h3>Setup bliver ved med at sige "genstart"</h3>
+        <p>Windows har en gammel "venter på genstart"-besked liggende, som setup ikke kan komme forbi. Fjern den:</p>
+        <ol>
+          <li>Tryk <b>Windows-tasten</b>, skriv <code>regedit</code>, og åbn <b>Registreringseditor</b>. Tryk <b>Ja</b>.</li>
+          <li>Indsæt stien i adresselinjen øverst, og tryk Enter:<br><code>HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager</code></li>
+          <li>Find <b>PendingFileRenameOperations</b> i højre side. Højreklik → <b>Slet</b> → <b>Ja</b>. Slet kun den, ikke andet.</li>
+          <li>Luk Registreringseditor, og kør <b>setup.exe</b> igen med det samme. Genstart <b>ikke</b> først.</li>
+        </ol>
+      </div>
       <div class="card"><h3>"X-aksen vil ikke tænde"</h3><p>"Activate simulation" er ikke sat på den akse (trin 3). Ret det i kopien, og download igen.</p></div>
       <div class="card"><h3>Akserne lyser rødt</h3><p>Tryk <b>Reset fejl</b>. Skete det ude ved kanten, har pennen nok ramt aksens software-endestop. Prøv en lidt mindre skala.</p></div>
       <div class="card"><h3>"PLCSIM Advanced kører ikke"</h3><p>Start S7-PLCSIM Advanced og instansen <code>XYZ</code> (trin 4).</p></div>

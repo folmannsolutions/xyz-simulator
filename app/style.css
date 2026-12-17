@@ -261,3 +261,7 @@ dialog.guide[open] { display: flex; }
 .gFoot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
 .gFoot .btn { padding: 7px 16px; }
 .gFoot .spacer { flex: 1; }
+.gHelp { margin-top: 10px; background: #20262d; border: 1px solid #2f3740; border-radius: 6px; padding: 8px 12px; }
+.gHelp summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.gHelp[open] summary { margin-bottom: 6px; }
+.gHelp code { word-break: break-all; }

@@ -114,6 +114,12 @@ Dine egne knapper står i **`mitprogram.json`**, men dem vælger du nemmest i vi
 
 ## Hvis noget går galt
 
+- **PLCSIM Advanced-setup bliver ved med at sige "genstart"**: Windows har en gammel "venter på genstart"-besked liggende.
+  1. Tryk Windows-tasten, skriv `regedit`, og åbn **Registreringseditor**.
+  2. Gå til `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager`.
+  3. Højreklik på **PendingFileRenameOperations** → **Slet**. Slet kun den.
+  4. Kør `setup.exe` igen med det samme, uden at genstarte.
+
 - **"Kunne ikke starte på port 8765"**: simulatoren kører nok allerede. Luk det andet sorte vindue.
 - **Siden er tom eller grå**: tryk F5. Hjælper det ikke, så tag et screenshot af siden og det sorte vindue.
 - **PLC-panelet siger "PLCSIM Advanced kører ikke"**: start S7-PLCSIM Advanced og instansen `XYZ`.

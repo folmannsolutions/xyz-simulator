@@ -15,7 +15,18 @@ const TRIN = [
         <li>Pak den ud, og kør <b>setup.exe</b>. Vælg standardvalgene.</li>
         <li>Genstart PC'en, hvis den beder om det. Kør så setup igen, hvis den ikke blev færdig.</li>
         <li>Luk simulatorens sorte vindue, og start <b>start.bat</b> igen. Først da opdager simulatoren PLCSIM Advanced.</li>
-      </ol>`,
+      </ol>
+      <details class="gHelp">
+        <summary>Bliver setup ved med at sige, at du skal genstarte?</summary>
+        <p>Windows har en gammel "venter på genstart"-besked liggende. Fjern den sådan her:</p>
+        <ol>
+          <li>Tryk <b>Windows-tasten</b>, skriv <code>regedit</code>, og åbn <b>Registreringseditor</b>. Tryk <b>Ja</b>.</li>
+          <li>Indsæt denne sti i adresselinjen øverst, og tryk Enter:<br><code>HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager</code></li>
+          <li>Find <b>PendingFileRenameOperations</b> i højre side. Højreklik → <b>Slet</b> → <b>Ja</b>.</li>
+          <li>Luk Registreringseditor, og kør <b>setup.exe</b> igen med det samme. Genstart <b>ikke</b> først.</li>
+        </ol>
+        <p>Slet kun den ene linje, ikke andet.</p>
+      </details>`,
     check: s => s ? s.fase !== 'mangler-api' && s.fase !== 'starter' : null,
     venter: 'Simulatoren kan ikke finde PLCSIM Advanced. Kør start.bat igen efter installationen.',
   },
