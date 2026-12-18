@@ -36,7 +36,7 @@ Til demo: ingenting ekstra. Simulatoren bruger kun det, der allerede er i Window
 - En browser (Edge eller Chrome).
 
 Til PLCSIM-tilstand også:
-- **S7-PLCSIM Advanced V8** (følger med skolens TIA-pakke, kræver licensen "PLCSIM Advanced").
+- **S7-PLCSIM Advanced V8**. De fleste har den allerede fra undervisningen. Ellers ligger installationsfilen på klassens Teams (se trin 1 i guiden).
 - TIA Portal V21 med jeres projekt.
 
 Almindelig PLCSIM (den der starter inde fra TIA) virker **ikke**. Den kan ikke ses udefra.

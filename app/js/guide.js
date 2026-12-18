@@ -7,9 +7,11 @@ const LS = 'xyzGuide';
 // check(s, ctx) -> true (klaret), false (ikke endnu), null (kan ikke ses: man sætter selv flueben)
 const TRIN = [
   {
-    titel: 'Installér PLCSIM Advanced',
+    titel: 'Har du PLCSIM Advanced?',
     tekst: `
       <p>Simulatoren taler med <b>S7-PLCSIM Advanced V8</b>. Den almindelige PLCSIM inde i TIA virker ikke.</p>
+      <p>De fleste har den allerede fra undervisningen. Så er trinnet grønt af sig selv, og du kan gå videre.</p>
+      <p>Er trinnet ikke grønt, så installér den:</p>
       <ol>
         <li>Find installationsfilen til <b>S7-PLCSIM Advanced</b>, som klassen har fået på Teams.</li>
         <li>Pak den ud, og kør <b>setup.exe</b>. Vælg standardvalgene.</li>
