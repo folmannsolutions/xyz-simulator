@@ -16,8 +16,18 @@
 Kommer "Windows beskyttede din pc", så tryk **Flere oplysninger → Kør alligevel**. Det kommer, fordi filen er hentet fra nettet. Programmet bygges på din egen PC ud fra kildekoden i `bro/`.
 
 Den har to tilstande (vælg øverst til venstre):
-- **PLCSIM** (starter her): jeres eget program kører i **S7-PLCSIM Advanced**, og simulatoren viser, hvad maskinen ville gøre. Det virker med alle programmer, der er bygget på grundprogrammet.
+- **PLCSIM** (starter her): jeres eget program kører i **S7-PLCSIM Advanced**, og simulatoren viser, hvad maskinen ville gøre. Den er lavet til programmer, der flytter pennen med grundprogrammets lineære bevægelse (Go). Se [Virker det med mit program?](#virker-det-med-mit-program)
 - **Demo**: uden PLC. En indbygget model kører maskinen og tegner juletræer på samme måde som FB1.
+
+## Virker det med mit program?
+
+Simulatoren kan ikke se akserne direkte. Den regner pennens position ud fra grundprogrammets bevægelsesblokke.
+
+**Virker:** bevægelser med grundprogrammets `MC_MoveLinearAbsolute` (mål + **Go**), jog og homing (skøn). Alle navne på dine egne variabler.
+
+**Virker ikke (endnu):** egne bevægelsesblokke direkte på akserne (`MC_MoveAbsolute`, `MC_MoveRelative`, `MC_MoveVelocity`), cirkelbevægelser, en ekstra egen kopi af `MC_MoveLinearAbsolute`, og endestop-kontakterne.
+
+Indtil videre er den kun testet med ét elevprogram. Virker den ikke med dit, så sig til.
 
 ## Det skal du have
 
@@ -114,11 +124,13 @@ Dine egne knapper står i **`mitprogram.json`**, men dem vælger du nemmest i vi
 
 ## Hvis noget går galt
 
-- **PLCSIM Advanced-setup bliver ved med at sige "genstart"**: Windows har en gammel "venter på genstart"-besked liggende.
-  1. Tryk Windows-tasten, skriv `regedit`, og åbn **Registreringseditor**.
-  2. Gå til `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager`.
-  3. Højreklik på **PendingFileRenameOperations** → **Slet**. Slet kun den.
-  4. Kør `setup.exe` igen med det samme, uden at genstarte.
+- **PLCSIM Advanced-setup bliver ved med at sige "genstart"**: prøv i denne rækkefølge.
+  1. Lav en rigtig genstart (Start → Tænd/sluk → **Genstart**), og kør setup igen.
+  2. Kør Windows Update færdig, og genstart.
+  3. Åbn `regedit`, og gå til `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager`.
+  4. Slet værdien, der hedder præcis **PendingFileRenameOperations**. Findes den ikke med præcis det navn, så slet ingenting.
+  5. Kør `setup.exe` som administrator, og lav en rigtig genstart, når den er færdig.
+- **PLCSIM Advanced siger "Virtual switch not running"**: lav en rigtig genstart. Hjælper det ikke, så skriv `ncpa.cpl` i Windows-søgningen, åbn netkortets **Egenskaber**, og sæt flueben i **S7-PLCSIM Advanced Virtual Switch**. Står den ikke på listen, så geninstallér PLCSIM Advanced og genstart.
 
 - **"Kunne ikke starte på port 8765"**: simulatoren kører nok allerede. Luk det andet sorte vindue.
 - **Siden er tom eller grå**: tryk F5. Hjælper det ikke, så tag et screenshot af siden og det sorte vindue.

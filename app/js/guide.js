@@ -18,14 +18,22 @@ const TRIN = [
       </ol>
       <details class="gHelp">
         <summary>Bliver setup ved med at sige, at du skal genstarte?</summary>
-        <p>Windows har en gammel "venter på genstart"-besked liggende. Fjern den sådan her:</p>
+        <p>Prøv i denne rækkefølge, og stop når det virker:</p>
         <ol>
-          <li>Tryk <b>Windows-tasten</b>, skriv <code>regedit</code>, og åbn <b>Registreringseditor</b>. Tryk <b>Ja</b>.</li>
-          <li>Indsæt denne sti i adresselinjen øverst, og tryk Enter:<br><code>HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager</code></li>
-          <li>Find <b>PendingFileRenameOperations</b> i højre side. Højreklik → <b>Slet</b> → <b>Ja</b>.</li>
-          <li>Luk Registreringseditor, og kør <b>setup.exe</b> igen med det samme. Genstart <b>ikke</b> først.</li>
+          <li>Lav en <b>rigtig genstart</b> (Start → Tænd/sluk → <b>Genstart</b>, ikke "Luk computeren"), og kør setup igen.</li>
+          <li>Hjælper det ikke: gå til <b>Indstillinger → Windows Update</b>, installér alt, og genstart. Gentag, til der ikke står noget om genstart.</li>
+          <li>Hjælper det stadig ikke: tryk <b>Windows-tasten</b>, skriv <code>regedit</code>, og åbn <b>Registreringseditor</b>. Indsæt stien i adresselinjen øverst, og tryk Enter:<br><code>HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager</code></li>
+          <li>Find værdien, der hedder præcis <b>PendingFileRenameOperations</b>. Højreklik → <b>Slet</b> → <b>Ja</b>. Findes den ikke med præcis det navn, så slet <b>ingenting</b>, og spørg om hjælp.</li>
+          <li>Kør <b>setup.exe</b> som administrator. Når setup er helt færdig, så lav en <b>rigtig genstart</b>. Ellers starter PLCSIM's netværksdriver ikke.</li>
         </ol>
-        <p>Slet kun den ene linje, ikke andet.</p>
+      </details>
+      <details class="gHelp">
+        <summary>Siger PLCSIM Advanced "Virtual switch not running"?</summary>
+        <ol>
+          <li>Lav en <b>rigtig genstart</b> (Start → Tænd/sluk → <b>Genstart</b>).</li>
+          <li>Skriv <code>ncpa.cpl</code> i Windows-søgningen. Højreklik på dit netkort (typisk <b>Wi-Fi</b>) → <b>Egenskaber</b>. Sæt flueben i <b>S7-PLCSIM Advanced Virtual Switch</b>, og genstart.</li>
+          <li>Står den ikke på listen: afinstallér PLCSIM Advanced, genstart, installér igen som administrator, og genstart.</li>
+        </ol>
       </details>`,
     check: s => s ? s.fase !== 'mangler-api' && s.fase !== 'starter' : null,
     venter: 'Simulatoren kan ikke finde PLCSIM Advanced. Kør start.bat igen efter installationen.',
